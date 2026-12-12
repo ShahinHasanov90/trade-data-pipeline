@@ -139,16 +139,45 @@ export ETL_PIPELINE__BATCH_SIZE=50000
 
 ## Performance Benchmarks
 
-Measured on a 16-core machine with PostgreSQL 15, SSD storage, processing customs declaration records:
+End-to-end `Pipeline.run()` wall time: CSV extraction -> `ValidationTransformer`
+(rules from `config/pipeline_config.yaml`) -> `EnrichmentTransformer` ->
+`PostgresLoader` upsert (`INSERT ... ON CONFLICT DO UPDATE`) into an empty,
+indexed table on a local PostgreSQL server. Synthetic declarations, fixed
+seed; the table is truncated before every run.
 
-| Records    | Extractors | Batch Size | Wall Time | Throughput       |
-|------------|------------|------------|-----------|------------------|
-| 100,000    | 1 (CSV)    | 10,000     | 4.2s      | ~23,800 rec/s    |
-| 1,000,000  | 1 (CSV)    | 50,000     | 38s       | ~26,300 rec/s    |
-| 1,000,000  | 4 (CSV)    | 50,000     | 12s       | ~83,300 rec/s    |
-| 5,000,000  | 4 (CSV)    | 50,000     | 58s       | ~86,200 rec/s    |
+Environment: Intel Xeon @ 2.30GHz, 4 vCPU cloud VM; Python 3.13.18,
+pandas 2.2.3, SQLAlchemy 2.1.10, psycopg2-binary; PostgreSQL 16.15 on the same VM
+(Unix socket).
 
-Parallel extraction scales near-linearly up to the number of physical cores. The PostgreSQL loader uses `COPY`-based bulk inserts with configurable batch sizes to minimize round-trips.
+| Records | Extractors | Batch size | Runs | Median wall time | Throughput |
+|---|---|---|---|---|---|
+| 100,000 | 1 (CSV) | 10,000 | 5 | 19.0 s | ~5,250 rec/s |
+| 1,000,000 | 1 (CSV) | 50,000 | 3 | 213.6 s | ~4,680 rec/s |
+| 1,000,000 | 4 (CSV) | 50,000 | 3 | 213.9 s | ~4,670 rec/s |
+
+Same pipeline with the loader replaced by a no-op (extract + transform only,
+no database):
+
+| Records | Extractors | Batch size | Runs | Median wall time | Throughput |
+|---|---|---|---|---|---|
+| 100,000 | 1 (CSV) | 10,000 | 5 | 0.44 s | ~226,000 rec/s |
+| 1,000,000 | 1 (CSV) | 50,000 | 5 | 4.58 s | ~218,000 rec/s |
+| 1,000,000 | 4 (CSV) | 50,000 | 5 | 4.87 s | ~206,000 rec/s |
+
+More than 97% of end-to-end time is spent in the PostgreSQL load, which builds a
+multi-row `INSERT ... ON CONFLICT` statement per batch through SQLAlchemy (no
+`COPY`). Parallel extraction (4 threads) gave no speed-up in these runs.
+
+Reproduce (the DSN needs a database the user can create a table in):
+
+```bash
+PYTHONPATH=src python benchmarks/bench_pipeline.py \
+    --dsn "postgresql+psycopg2://USER@HOST:5432/DB" \
+    --rows 100000 --extractors 1 --batch-size 10000 --runs 5
+
+# extract + transform only, no database
+PYTHONPATH=src python benchmarks/bench_pipeline.py --loader none --rows 1000000 --batch-size 50000 --runs 5
+```
 
 ## Running Tests
 
