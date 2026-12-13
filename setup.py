@@ -13,7 +13,7 @@ setup(
     author="Shahin Hasanov",
     author_email="shahin.hasanov@example.com",
     description=(
-        "Modular ETL framework for processing customs and trade data. "
+        "Modular ETL framework for processing trade data. "
         "Supports parallel ingestion, configurable validation, and pluggable transformations."
     ),
     long_description=long_description,
@@ -67,5 +67,5 @@ setup(
         "Topic :: Office/Business",
         "Typing :: Typed",
     ],
-    keywords="etl, pipeline, customs, trade, data-engineering",
+    keywords="etl, pipeline, trade, data-engineering",
 )

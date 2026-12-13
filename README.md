@@ -5,7 +5,7 @@
 [![CI](https://img.shields.io/badge/CI-passing-brightgreen.svg)]()
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-A modular ETL framework for processing customs and trade data. Supports parallel ingestion, configurable validation rules, and pluggable transformations. Built for high-volume trade compliance workflows where data quality and auditability are non-negotiable.
+A modular ETL framework for processing trade data. Supports parallel ingestion, configurable validation rules, and pluggable transformations. Built for high-volume trade compliance workflows where data quality and auditability are non-negotiable.
 
 ## Architecture
 
@@ -72,7 +72,7 @@ from etl.transformers.validation import ValidationTransformer
 from etl.transformers.enrichment import EnrichmentTransformer
 from etl.loaders.postgres_loader import PostgresLoader
 
-pipeline = Pipeline(name="customs-declarations")
+pipeline = Pipeline(name="import-declarations")
 
 pipeline.add_extractor(CsvExtractor(
     file_path="data/declarations_2024.csv",
@@ -94,7 +94,7 @@ pipeline.add_transformer(EnrichmentTransformer(
 
 pipeline.add_loader(PostgresLoader(
     connection_string="postgresql://user:pass@localhost:5432/trade_db",
-    table_name="customs_declarations",
+    table_name="import_declarations",
     conflict_columns=["declaration_id"],
     upsert=True,
 ))
@@ -109,7 +109,7 @@ Pipelines can be configured via YAML, environment variables, or directly in code
 
 ```yaml
 pipeline:
-  name: customs-import-pipeline
+  name: trade-import-pipeline
   parallel_extraction: true
   batch_size: 10000
   max_retries: 3

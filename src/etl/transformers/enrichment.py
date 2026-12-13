@@ -1,4 +1,4 @@
-"""Data enrichment transformer for trade/customs data.
+"""Data enrichment transformer for trade data.
 
 Provides two built-in enrichment strategies:
 
@@ -23,7 +23,7 @@ logger = structlog.get_logger(__name__)
 
 # HS code chapter descriptions (chapters 01-99).
 # In production this would be loaded from a reference database; here we
-# include the most common chapters for customs data processing.
+# include the most common chapters for trade data processing.
 _HS_CHAPTER_DESCRIPTIONS: dict[str, str] = {
     "01": "Live animals",
     "02": "Meat and edible meat offal",

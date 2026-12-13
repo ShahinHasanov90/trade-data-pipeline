@@ -1,12 +1,12 @@
 # =============================================================================
 # ETL Pipeline Configuration
 # =============================================================================
-# This file defines a sample pipeline for processing customs import
+# This file defines a sample pipeline for processing import
 # declarations. Override any value with environment variables using
 # the ETL_<SECTION>__<KEY> pattern.
 
 pipeline:
-  name: customs-import-pipeline
+  name: trade-import-pipeline
   batch_size: 10000
   max_retries: 3
   retry_delay_seconds: 2.0
@@ -32,7 +32,7 @@ monitoring:
 # -- Extractor stages --------------------------------------------------------
 extractors:
   - type: csv
-    file_path: data/customs_declarations_2024.csv
+    file_path: data/import_declarations_2024.csv
     delimiter: ","
     encoding: utf-8
     extra:
@@ -41,7 +41,7 @@ extractors:
         declaration_id: str
 
   - type: csv
-    file_path: data/customs_declarations_2024_q2.csv
+    file_path: data/import_declarations_2024_q2.csv
     delimiter: ","
     encoding: utf-8
 
@@ -86,7 +86,7 @@ transformers:
 # -- Loader stages -----------------------------------------------------------
 loaders:
   - type: postgres
-    table_name: customs_declarations
+    table_name: import_declarations
     conflict_columns:
       - declaration_id
     upsert: true

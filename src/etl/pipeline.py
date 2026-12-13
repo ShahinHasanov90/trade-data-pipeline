@@ -61,7 +61,7 @@ class Pipeline:
 
     Example::
 
-        pipeline = Pipeline(name="customs-daily")
+        pipeline = Pipeline(name="trade-daily")
         pipeline.add_extractor(csv_ext)
         pipeline.add_transformer(validator)
         pipeline.add_loader(pg_loader)

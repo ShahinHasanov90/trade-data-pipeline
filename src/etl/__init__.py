@@ -2,7 +2,7 @@
 ETL Pipeline Framework
 ======================
 
-A modular ETL framework for processing customs and trade data.
+A modular ETL framework for processing trade data.
 Supports parallel ingestion, configurable validation rules,
 and pluggable transformations.
 """

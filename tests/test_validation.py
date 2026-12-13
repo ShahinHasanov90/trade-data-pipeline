@@ -18,8 +18,8 @@ from etl.transformers.validation import ValidationTransformer
 
 
 @pytest.fixture
-def customs_df() -> pd.DataFrame:
-    """Sample customs declaration data with some intentional issues."""
+def declarations_df() -> pd.DataFrame:
+    """Sample import declaration data with some intentional issues."""
     return pd.DataFrame(
         {
             "declaration_id": ["D001", "D002", "", "D004", None],
@@ -249,7 +249,7 @@ class TestCombinedRules:
         assert rejected == 3
         assert len(result) == 1
 
-    def test_multiple_columns(self, customs_df: pd.DataFrame) -> None:
+    def test_multiple_columns(self, declarations_df: pd.DataFrame) -> None:
         v = ValidationTransformer(
             rules={
                 "declaration_id": {"required": True},
@@ -257,7 +257,7 @@ class TestCombinedRules:
                 "currency": {"allowed": ["USD", "EUR", "GBP", "AZN"]},
             }
         )
-        result, rejected = v.transform(customs_df)
+        result, rejected = v.transform(declarations_df)
         # Row 1 (idx 0): ok
         # Row 2 (idx 1): declared_value = -200 (fails min)
         # Row 3 (idx 2): declaration_id = "" (fails required)
