@@ -121,7 +121,7 @@ class ValidationTransformer(BaseTransformer):
         if is_required:
             not_null = series.notna()
             # Also treat empty strings as missing for string-like columns
-            if series.dtype == object:
+            if pd.api.types.is_object_dtype(series) or pd.api.types.is_string_dtype(series):
                 not_null = not_null & (series.astype(str).str.strip() != "")
             mask &= not_null
 
