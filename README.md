@@ -139,16 +139,7 @@ export ETL_PIPELINE__BATCH_SIZE=50000
 
 ## Performance Benchmarks
 
-Measured on a 16-core machine with PostgreSQL 15, SSD storage, processing customs declaration records:
-
-| Records    | Extractors | Batch Size | Wall Time | Throughput       |
-|------------|------------|------------|-----------|------------------|
-| 100,000    | 1 (CSV)    | 10,000     | 4.2s      | ~23,800 rec/s    |
-| 1,000,000  | 1 (CSV)    | 50,000     | 38s       | ~26,300 rec/s    |
-| 1,000,000  | 4 (CSV)    | 50,000     | 12s       | ~83,300 rec/s    |
-| 5,000,000  | 4 (CSV)    | 50,000     | 58s       | ~86,200 rec/s    |
-
-Parallel extraction scales near-linearly up to the number of physical cores. The PostgreSQL loader uses `COPY`-based bulk inserts with configurable batch sizes to minimize round-trips.
+No published benchmark yet.
 
 ## Running Tests
 
